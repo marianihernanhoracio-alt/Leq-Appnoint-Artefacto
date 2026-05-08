@@ -7,11 +7,25 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#0d1117;color:#e6edf3;min-height:100vh}
-.app{max-width:420px;margin:0 auto;padding:14px 12px 30px}
+
+.login-container{position:fixed;top:0;left:0;right:0;bottom:0;background:#0d1117;display:flex;align-items:center;justify-content:center;padding:20px;z-index:9999}
+.login-box{background:#161b22;border:2px solid #388bfd;border-radius:12px;padding:32px;width:100%;max-width:340px;text-align:center}
+.login-title{font-size:20px;font-weight:700;color:#58a6ff;margin-bottom:8px}
+.login-sub{font-size:12px;color:#8b949e;margin-bottom:24px}
+.login-input{width:100%;height:50px;background:#0d1117;border:2px solid #388bfd;border-radius:8px;font-size:18px;color:#e6edf3;padding:10px;text-align:center;letter-spacing:2px;-webkit-appearance:none;outline:none;margin-bottom:16px}
+.login-input:focus{border-color:#58a6ff;background:#161b22}
+.login-btn{width:100%;height:50px;background:#238636;border:none;border-radius:8px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s}
+.login-btn:active{background:#2ea043}
+.login-btn:disabled{background:#21262d;color:#484f58;cursor:not-allowed}
+.login-error{color:#f85149;font-size:12px;margin-top:12px;min-height:16px;font-weight:600}
+
+.app{max-width:420px;margin:0 auto;padding:14px 12px 30px;display:none}
+.app.visible{display:block}
 
 .hdr{text-align:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #21262d}
 .hdr-title{font-size:17px;font-weight:700;color:#58a6ff}
 .hdr-sub{font-size:10px;color:#8b949e;margin-top:3px}
+.hdr-logout{position:absolute;top:12px;right:12px;font-size:12px;color:#8b949e;cursor:pointer;text-decoration:underline}
 
 .leq-box{background:#161b22;border:2px solid #30363d;border-radius:12px;padding:16px;text-align:center;margin-bottom:12px}
 .leq-lbl{font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
@@ -91,8 +105,20 @@ body{background:#0d1117;color:#e6edf3;min-height:100vh}
 </style>
 </head>
 <body>
-<div class="app">
 
+<div class="login-container" id="login_container">
+  <div class="login-box">
+    <div class="login-title">🔐 Acceso Restringido</div>
+    <div class="login-sub">Ingrese la contraseña</div>
+    <input class="login-input" type="password" id="pass_inp" placeholder="••••••••" autocomplete="off">
+    <button class="login-btn" id="login_btn" onclick="verificarPassword()">INGRESAR</button>
+    <div class="login-error" id="login_error"></div>
+  </div>
+</div>
+
+<div class="app" id="app_container">
+  <div class="hdr-logout" onclick="logout()">Cerrar sesión</div>
+  
   <div class="hdr">
     <div class="hdr-title">Calculador LAeq</div>
     <div class="hdr-sub">Integracion energetica · IRAM 4062/21 · hernanhoraciomariani@gmail.com</div>
@@ -168,12 +194,58 @@ body{background:#0d1117;color:#e6edf3;min-height:100vh}
     <strong>Metodo:</strong> 1 muestra cada minuto &middot; 15 minutos<br>
     <strong>Norma:</strong> IRAM 4062/21 Partes 1 y 2
   </div>
-
 </div>
 
 <div class="toast" id="toast_el"></div>
 
 <script>
+// ── LOGIN ────────────────────────────────────────
+const PASSWORD_CORRECTA = "Appnoint";
+
+function verificarPassword() {
+  var inp = document.getElementById('pass_inp');
+  var pass = inp.value;
+  var errorEl = document.getElementById('login_error');
+  
+  if (pass === PASSWORD_CORRECTA) {
+    sessionStorage.setItem('appnoint_auth', 'true');
+    document.getElementById('login_container').style.display = 'none';
+    document.getElementById('app_container').classList.add('visible');
+    inp.value = '';
+    errorEl.textContent = '';
+    setTimeout(function() { document.getElementById('db_inp').focus(); }, 100);
+  } else {
+    errorEl.textContent = 'Contraseña incorrecta';
+    inp.value = '';
+    inp.focus();
+  }
+}
+
+function logout() {
+  if (confirm('¿Cerrar sesión?')) {
+    sessionStorage.removeItem('appnoint_auth');
+    document.getElementById('login_container').style.display = 'flex';
+    document.getElementById('app_container').classList.remove('visible');
+    document.getElementById('pass_inp').value = '';
+    document.getElementById('login_error').textContent = '';
+    document.getElementById('pass_inp').focus();
+  }
+}
+
+function verificarAuth() {
+  if (sessionStorage.getItem('appnoint_auth') === 'true') {
+    document.getElementById('login_container').style.display = 'none';
+    document.getElementById('app_container').classList.add('visible');
+  } else {
+    document.getElementById('login_container').style.display = 'flex';
+    document.getElementById('app_container').classList.remove('visible');
+  }
+}
+
+document.getElementById('pass_inp').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') verificarPassword();
+});
+
 // ── DATOS ────────────────────────────────────────
 var M = [];
 
@@ -397,8 +469,9 @@ function showToast(msg, color) {
   toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2800);
 }
 
-document.getElementById('db_inp').addEventListener('keydown', function(e) {
-  if (e.key === 'Enter') agregar();
+// Init
+window.addEventListener('load', function() {
+  verificarAuth();
 });
 </script>
 </body>
