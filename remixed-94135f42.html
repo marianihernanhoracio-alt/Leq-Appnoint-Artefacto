@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Calculador LAeq — IRAM 4062/21</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#0d1117;color:#e6edf3;min-height:100vh}
+.app{max-width:420px;margin:0 auto;padding:14px 12px 30px}
+
+.hdr{text-align:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #21262d}
+.hdr-title{font-size:17px;font-weight:700;color:#58a6ff}
+.hdr-sub{font-size:10px;color:#8b949e;margin-top:3px}
+
+.leq-box{background:#161b22;border:2px solid #30363d;border-radius:12px;padding:16px;text-align:center;margin-bottom:12px}
+.leq-lbl{font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.leq-val{font-size:56px;font-weight:700;line-height:1;margin:6px 0;letter-spacing:-1px}
+.leq-unit{font-size:14px;color:#8b949e}
+.leq-sub{font-size:11px;margin-top:7px;font-weight:500}
+
+.timer-box{border-radius:12px;padding:14px 14px 18px;text-align:center;margin-bottom:12px;position:relative;overflow:hidden;border:2px solid #30363d;background:#161b22}
+.timer-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:5px}
+.timer-num{font-size:68px;font-weight:700;font-family:'Courier New',monospace;letter-spacing:3px;line-height:1}
+.timer-sub{font-size:11px;font-weight:600;margin-top:6px;min-height:15px}
+.barra-bg{position:absolute;bottom:0;left:0;right:0;height:5px;background:#21262d}
+.barra{position:absolute;bottom:0;left:0;height:5px;transition:width 1s linear,background .5s}
+
+.t-stop .timer-lbl{color:#8b949e}
+.t-stop .timer-num{color:#484f58}
+.t-stop .timer-sub{color:#8b949e}
+.t-run{border-color:#f0883e}
+.t-run .timer-lbl{color:#f0883e}
+.t-run .timer-num{color:#f0883e}
+.t-run .timer-sub{color:#f0883e}
+.t-done{border-color:#3fb950;animation:pulso 1s ease-in-out infinite alternate}
+.t-done .timer-lbl{color:#3fb950}
+.t-done .timer-num{color:#3fb950}
+.t-done .timer-sub{color:#3fb950}
+@keyframes pulso{from{box-shadow:0 0 0 0 #3fb95020}to{box-shadow:0 0 20px 0 #3fb95050}}
+
+.timer-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.tbtn{height:50px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:none;letter-spacing:.03em}
+.tbtn:active{opacity:.8;transform:scale(.97)}
+.tbtn:disabled{opacity:.3;pointer-events:none}
+.tb-ini{background:#f0883e;color:#0d1117}
+.tb-pau{background:#21262d;color:#f0883e;border:1.5px solid #f0883e}
+.tb-rst{background:#21262d;color:#8b949e;border:1.5px solid #30363d}
+
+.contador{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.cnt{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:10px;text-align:center}
+.cnt-num{font-size:28px;font-weight:700;line-height:1}
+.cnt-lbl{font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:.05em;margin-top:3px}
+
+.input-area{background:#161b22;border:2px solid #30363d;border-radius:12px;padding:14px;margin-bottom:12px}
+.input-lbl{font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-bottom:9px}
+.input-row{display:flex;gap:10px;align-items:stretch}
+.db-input{flex:1;height:72px;background:#0d1117;border:2px solid #388bfd;border-radius:8px;font-size:36px;font-weight:700;color:#e6edf3;text-align:center;-webkit-appearance:none;outline:none}
+.db-input:focus{border-color:#58a6ff;background:#161b22}
+.db-input::placeholder{color:#484f58}
+.btn-add{width:76px;height:72px;background:#238636;border:none;border-radius:8px;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex-shrink:0}
+.btn-add:active{background:#2ea043}
+.btn-add .plus{font-size:28px;line-height:1;font-weight:300}
+.btn-add .txt{font-size:10px;font-weight:700;letter-spacing:.04em}
+
+.tabla-wrap{background:#161b22;border:2px solid #30363d;border-radius:12px;overflow:hidden;margin-bottom:12px}
+.tabla-hdr{display:grid;grid-template-columns:36px 1fr 1fr 34px;background:#21262d;padding:8px 10px}
+.tabla-hdr span{font-size:10px;color:#8b949e;font-weight:700;text-transform:uppercase;letter-spacing:.04em;text-align:center}
+.tabla-hdr span:first-child{text-align:left}
+.fila{display:grid;grid-template-columns:36px 1fr 1fr 34px;padding:11px 10px;border-top:1px solid #21262d;align-items:center}
+.fila:nth-child(even){background:#0d1117}
+.f-num{font-size:12px;color:#8b949e;font-weight:600}
+.f-db{font-size:20px;font-weight:700;color:#e6edf3;text-align:center}
+.f-lin{font-size:10px;color:#8b949e;text-align:center;font-family:'Courier New',monospace}
+.f-del{background:none;border:1px solid #f8514950;color:#f85149;font-size:13px;cursor:pointer;padding:4px 6px;border-radius:4px}
+.f-del:active{background:#f8514920}
+.empty-msg{padding:22px;text-align:center;font-size:12px;color:#484f58;line-height:1.7}
+
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.btn{height:52px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.02em;border:none}
+.btn:active{opacity:.8}
+.btn-reset{background:#21262d;color:#f85149;border:1.5px solid #f85149}
+.btn-copy{background:#21262d;color:#58a6ff;border:1.5px solid #388bfd}
+
+.formula-box{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px 14px;font-size:11px;color:#8b949e;line-height:1.8}
+.formula-box strong{color:#58a6ff}
+.fmono{font-family:'Courier New',monospace;color:#d2a8ff;font-size:11px;display:block;margin:3px 0}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:11px 20px;border-radius:22px;font-size:13px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:999;max-width:92vw;text-align:center}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="hdr">
+    <div class="hdr-title">Calculador LAeq</div>
+    <div class="hdr-sub">Integracion energetica · IRAM 4062/21 · hernanhoraciomariani@gmail.com</div>
+  </div>
+
+  <div class="leq-box">
+    <div class="leq-lbl">LAeq calculado</div>
+    <div class="leq-val" id="leq_val" style="color:#58a6ff">--</div>
+    <div class="leq-unit">dB (A)</div>
+    <div class="leq-sub" id="leq_sub" style="color:#8b949e">Ingrese al menos una muestra</div>
+  </div>
+
+  <div class="timer-box t-stop" id="timer_box">
+    <div class="timer-lbl" id="timer_lbl">Temporizador &mdash; 15 minutos</div>
+    <div class="timer-num" id="timer_num">15:00</div>
+    <div class="timer-sub" id="timer_sub">Presione INICIAR para comenzar</div>
+    <div class="barra-bg"></div>
+    <div class="barra" id="barra" style="width:100%;background:#30363d"></div>
+  </div>
+
+  <div class="timer-btns">
+    <button class="tbtn tb-ini" id="btn_ini" onclick="tIniciar()">&#9654; INICIAR</button>
+    <button class="tbtn tb-pau" id="btn_pau" onclick="tPausar()" disabled>&#9646;&#9646; PAUSAR</button>
+    <button class="tbtn tb-rst" onclick="tReset()">&#8635; RESET</button>
+  </div>
+
+  <div class="contador">
+    <div class="cnt">
+      <div class="cnt-num" id="cnt_n" style="color:#f0883e">0</div>
+      <div class="cnt-lbl">Muestras</div>
+    </div>
+    <div class="cnt">
+      <div class="cnt-num" id="cnt_r" style="color:#58a6ff">15</div>
+      <div class="cnt-lbl">Restan</div>
+    </div>
+    <div class="cnt">
+      <div class="cnt-num" id="cnt_m" style="color:#3fb950">0</div>
+      <div class="cnt-lbl">Minutos</div>
+    </div>
+  </div>
+
+  <div class="input-area">
+    <div class="input-lbl">Nueva muestra (dB)</div>
+    <div class="input-row">
+      <input class="db-input" type="number" id="db_inp" inputmode="decimal" min="0" max="200" step="0.1" placeholder="00.0">
+      <button class="btn-add" onclick="agregar()">
+        <span class="plus">+</span>
+        <span class="txt">AGREGAR</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="tabla-wrap">
+    <div class="tabla-hdr">
+      <span>Min</span>
+      <span>dB medido</span>
+      <span>10^(dB/10)</span>
+      <span></span>
+    </div>
+    <div id="tbody">
+      <div class="empty-msg">Sin muestras aun.<br>Ingrese el primer valor de nivel sonoro.</div>
+    </div>
+  </div>
+
+  <div class="btns">
+    <button class="btn btn-reset" onclick="resetearTodo()">&#9003; REINICIAR</button>
+    <button class="btn btn-copy" onclick="copiar()">&#10064; COPIAR</button>
+  </div>
+
+  <div class="formula-box">
+    <strong>Formula LAeq:</strong>
+    <span class="fmono">LAeq = 10 &middot; log [ (1/N) &middot; &Sigma; 10^(Li/10) ]</span>
+    <strong>Metodo:</strong> 1 muestra cada minuto &middot; 15 minutos<br>
+    <strong>Norma:</strong> IRAM 4062/21 Partes 1 y 2
+  </div>
+
+</div>
+
+<div class="toast" id="toast_el"></div>
+
+<script>
+// ── DATOS ────────────────────────────────────────
+var M = [];
+
+function agregar() {
+  var inp = document.getElementById('db_inp');
+  var v = parseFloat(inp.value);
+  if (isNaN(v) || v < 0 || v > 200) {
+    showToast('Valor invalido. Ingrese entre 0 y 200 dB', '#f85149');
+    inp.focus();
+    return;
+  }
+  if (M.length >= 15) {
+    showToast('Ya tiene 15 muestras. Use REINICIAR.', '#f0883e');
+    return;
+  }
+  M.push(v);
+  inp.value = '';
+  inp.focus();
+  renderMuestras();
+  showToast('Min ' + M.length + ' — ' + v.toFixed(1) + ' dB agregado', '#238636');
+}
+
+function eliminar(idx) {
+  M.splice(idx, 1);
+  renderMuestras();
+}
+
+function resetearTodo() {
+  if (M.length > 0) {
+    if (!confirm('Eliminar todas las muestras y reiniciar el timer?')) return;
+  }
+  M = [];
+  document.getElementById('db_inp').value = '';
+  renderMuestras();
+  tReset();
+  showToast('Reiniciado', '#8b949e');
+}
+
+function renderMuestras() {
+  var n = M.length;
+  document.getElementById('cnt_n').textContent = n;
+  document.getElementById('cnt_r').textContent = Math.max(0, 15 - n);
+  document.getElementById('cnt_m').textContent = n;
+
+  var leqEl = document.getElementById('leq_val');
+  var subEl = document.getElementById('leq_sub');
+
+  if (n === 0) {
+    leqEl.textContent = '--';
+    leqEl.style.color = '#58a6ff';
+    subEl.textContent = 'Ingrese al menos una muestra';
+    subEl.style.color = '#8b949e';
+  } else {
+    var suma = 0;
+    for (var i = 0; i < n; i++) suma += Math.pow(10, M[i] / 10);
+    var leq = 10 * Math.log10(suma / n);
+    leqEl.textContent = leq.toFixed(1);
+    leqEl.style.color = n >= 15 ? '#3fb950' : '#f0883e';
+    subEl.textContent = n >= 15 ? 'Medicion completa (15/15)' : 'Parcial (' + n + '/15) — continue midiendo';
+    subEl.style.color = n >= 15 ? '#3fb950' : '#f0883e';
+  }
+
+  var tbody = document.getElementById('tbody');
+  if (n === 0) {
+    tbody.innerHTML = '<div class="empty-msg">Sin muestras aun.<br>Ingrese el primer valor de nivel sonoro.</div>';
+    return;
+  }
+  var html = '';
+  for (var j = 0; j < n; j++) {
+    var lin = Math.pow(10, M[j] / 10);
+    var linStr = lin >= 1e8 ? lin.toExponential(1) : Math.round(lin).toLocaleString();
+    html += '<div class="fila">' +
+      '<span class="f-num">' + (j+1) + '</span>' +
+      '<span class="f-db">' + M[j].toFixed(1) + '</span>' +
+      '<span class="f-lin">' + linStr + '</span>' +
+      '<button class="f-del" onclick="eliminar(' + j + ')">X</button>' +
+      '</div>';
+  }
+  tbody.innerHTML = html;
+}
+
+function copiar() {
+  if (M.length === 0) { showToast('Sin datos para copiar', '#f85149'); return; }
+  var suma = 0;
+  for (var i = 0; i < M.length; i++) suma += Math.pow(10, M[i] / 10);
+  var leq = (10 * Math.log10(suma / M.length)).toFixed(1);
+  var txt = 'LAeq = ' + leq + ' dB(A)\n';
+  txt += 'Muestras (' + M.length + '/15):\n';
+  for (var j = 0; j < M.length; j++) txt += (j+1) + '. Min ' + (j+1) + ' = ' + M[j].toFixed(1) + ' dB\n';
+  txt += '\nFormula: LAeq = 10*log[(1/N)*suma(10^(Li/10))]\n';
+  txt += 'Norma: IRAM 4062/21\nhernanhoraciomariani@gmail.com';
+
+  var ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.cssText = 'position:fixed;top:0;left:0;width:2px;height:2px;opacity:0.01;z-index:-1';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch(e) { ok = false; }
+  document.body.removeChild(ta);
+
+  if (ok) { showToast('Copiado! Pegue en WhatsApp o mail', '#238636'); return; }
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt)
+      .then(function() { showToast('Copiado al portapapeles', '#238636'); })
+      .catch(function() { verModal(txt); });
+    return;
+  }
+  verModal(txt);
+}
+
+function verModal(txt) {
+  var ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:#000c;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px';
+  var bx = document.createElement('div');
+  bx.style.cssText = 'background:#161b22;border:2px solid #388bfd;border-radius:12px;padding:16px;width:100%;max-width:380px';
+  bx.innerHTML = '<div style="font-size:12px;color:#58a6ff;font-weight:700;margin-bottom:8px">Mantene presionado y selecciona todo para copiar</div>';
+  var ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.cssText = 'width:100%;height:180px;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;font-size:12px;padding:10px;font-family:monospace;resize:none';
+  var btn = document.createElement('button');
+  btn.textContent = 'CERRAR';
+  btn.style.cssText = 'margin-top:10px;width:100%;height:46px;background:#238636;border:none;border-radius:8px;color:#fff;font-size:13px;font-weight:700;cursor:pointer';
+  btn.onclick = function() { document.body.removeChild(ov); };
+  bx.appendChild(ta); bx.appendChild(btn);
+  ov.appendChild(bx);
+  document.body.appendChild(ov);
+  setTimeout(function() { ta.focus(); ta.select(); }, 100);
+}
+
+// ── TIMER ────────────────────────────────────────
+var TOTAL = 900; // 15 min en segundos
+var segR = TOTAL;
+var tInv = null;
+var tOn = false;
+
+function tIniciar() {
+  if (segR <= 0) return;
+  tOn = true;
+  setClase('t-run');
+  document.getElementById('btn_ini').disabled = true;
+  document.getElementById('btn_pau').disabled = false;
+  tInv = setInterval(tTick, 1000);
+}
+
+function tPausar() {
+  if (!tOn) return;
+  clearInterval(tInv);
+  tOn = false;
+  setClase('t-stop');
+  document.getElementById('timer_sub').textContent = 'En pausa — presione INICIAR para continuar';
+  document.getElementById('btn_ini').disabled = false;
+  document.getElementById('btn_pau').disabled = true;
+}
+
+function tReset() {
+  clearInterval(tInv);
+  tOn = false;
+  segR = TOTAL;
+  setClase('t-stop');
+  document.getElementById('timer_num').textContent = '15:00';
+  document.getElementById('timer_sub').textContent = 'Presione INICIAR para comenzar';
+  document.getElementById('barra').style.width = '100%';
+  document.getElementById('barra').style.background = '#30363d';
+  document.getElementById('barra').style.transition = 'none';
+  document.getElementById('btn_ini').disabled = false;
+  document.getElementById('btn_pau').disabled = true;
+}
+
+function tTick() {
+  segR--;
+  if (segR < 0) segR = 0;
+
+  var m = Math.floor(segR / 60);
+  var s = segR % 60;
+  document.getElementById('timer_num').textContent =
+    (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+
+  var pct = (segR / TOTAL) * 100;
+  var bar = document.getElementById('barra');
+  bar.style.transition = 'width 1s linear, background .5s';
+  bar.style.width = pct + '%';
+  bar.style.background = segR > 300 ? '#f0883e' : (segR > 120 ? '#ffd04a' : '#f85149');
+
+  if (segR > 0) {
+    var mR = Math.ceil(segR / 60);
+    document.getElementById('timer_sub').textContent = mR + ' min restantes';
+    if (s === 0) {
+      var mT = 15 - mR + 1;
+      showToast('Min ' + mT + ' — tome la muestra ahora', '#f0883e');
+    }
+  }
+
+  if (segR <= 0) {
+    clearInterval(tInv);
+    tOn = false;
+    setClase('t-done');
+    document.getElementById('timer_sub').textContent = 'Tiempo finalizado — calcule el LAeq';
+    document.getElementById('barra').style.width = '0';
+    document.getElementById('btn_ini').disabled = true;
+    document.getElementById('btn_pau').disabled = true;
+    showToast('Medicion completa! Calcule el LAeq', '#3fb950');
+    if (navigator.vibrate) navigator.vibrate([400,200,400,200,800]);
+  }
+}
+
+function setClase(cls) {
+  document.getElementById('timer_box').className = 'timer-box ' + cls;
+}
+
+// ── TOAST ────────────────────────────────────────
+var toastTimer = null;
+function showToast(msg, color) {
+  var el = document.getElementById('toast_el');
+  el.textContent = msg;
+  el.style.background = color || '#238636';
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2800);
+}
+
+document.getElementById('db_inp').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') agregar();
+});
+</script>
+</body>
+</html>
