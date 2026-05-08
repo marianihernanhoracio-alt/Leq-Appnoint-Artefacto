@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SGE — Riesgos y Tareas Consultivas</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#F5F4F0;--sur:#FFF;--sur2:#F1EFE8;--bor:#D3D1C7;--bor2:#B4B2A9;--tx:#2C2C2A;--tx2:#5F5E5A;--tx3:#888780;--bl:#185FA5;--bll:#E6F1FB;--bld:#0C447C;--gn:#3B6D11;--gnl:#EAF3DE;--am:#854F0B;--aml:#FAEEDA;--rd:#A32D2D;--rdl:#FCEBEB;--yw:#856404;--ywl:#FFF3CD;--r:6px;--r2:10px;--mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',sans-serif}
+body{font-family:var(--sans);background:var(--bg);color:var(--tx);font-size:13px;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+.topnav{background:var(--tx);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:44px;flex-shrink:0}
+.brand{font-family:var(--mono);font-size:11px;letter-spacing:.08em;display:flex;align-items:center;gap:8px}
+.brand span{color:#5F5E5A}
+.nav-actions{display:flex;gap:6px}
+.nb{font-family:var(--sans);font-size:11px;padding:5px 10px;border-radius:var(--r);border:.5px solid #444;background:transparent;color:#D3D1C7;cursor:pointer}
+.nb:hover{background:#444;color:#fff}
+.nb.p{background:var(--bl);border-color:var(--bl);color:#fff}
+.nb.p:hover{background:var(--bld)}
+.abar{background:var(--rdl);border-bottom:.5px solid #F7C1C1;padding:6px 20px;font-size:11px;color:var(--rd);display:none;align-items:center;gap:8px;flex-shrink:0}
+.abar.on{display:flex}
+.layout{display:flex;flex:1;overflow:hidden}
+.sb{width:248px;background:var(--sur);border-right:.5px solid var(--bor);display:flex;flex-direction:column;flex-shrink:0}
+.sb-sec{padding:10px 12px;border-bottom:.5px solid var(--bor)}
+.sb-lbl{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--tx3);margin-bottom:5px}
+.sb-fi{width:100%;border:.5px solid var(--bor);border-radius:var(--r);padding:6px 8px;font-size:11px;font-family:var(--sans);background:var(--sur);color:var(--tx)}
+.sb-fi:focus{outline:none;border-color:var(--bl)}
+.ctree{flex:1;overflow-y:auto}
+.tnode{border-bottom:.5px solid var(--bor)}
+.tcl{display:flex;align-items:center;gap:6px;padding:8px 12px;cursor:pointer;font-size:12px;font-weight:500;color:var(--bld)}
+.tcl:hover,.tcl.op{background:var(--bll)}
+.tarr{font-size:8px;color:var(--tx3);transition:transform .15s;display:inline-block;width:10px}
+.tarr.r{transform:rotate(90deg)}
+.texp{padding:4px 12px 4px 26px;font-size:11px;color:var(--tx2);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px}
+.texp:hover{color:var(--bl);background:var(--bg)}
+.texp.sel{color:var(--bl);font-weight:500;background:var(--bll)}
+.tdot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.mbar{background:var(--sur);border-bottom:.5px solid var(--bor);padding:8px 18px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.bc{font-family:var(--mono);font-size:10px;color:var(--tx3);display:flex;align-items:center;gap:5px}
+.bc b{color:var(--tx);font-weight:500}
+.content{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--sur);border:.5px solid var(--bor);border-radius:var(--r2);overflow:hidden}
+.ch{padding:9px 14px;border-bottom:.5px solid var(--bor);display:flex;align-items:center;justify-content:space-between}
+.ct{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--tx3);text-transform:uppercase}
+.cb{padding:14px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.mi{background:var(--sur2);border-radius:var(--r);padding:8px 10px}
+.ml{font-size:10px;color:var(--tx3);margin-bottom:3px;font-family:var(--mono)}
+.mv{font-size:12px;font-weight:500;color:var(--tx)}
+.pw{background:var(--sur2);border-radius:999px;height:4px;overflow:hidden;margin-top:5px}
+.pf{height:100%;border-radius:999px;background:var(--bl);transition:width .4s}
+.sem{display:inline-flex;align-items:center;gap:5px;font-size:10px;padding:2px 7px;border-radius:999px;font-weight:500}
+.sok{background:var(--gnl);color:var(--gn)}
+.swn{background:var(--aml);color:var(--am)}
+.srd{background:var(--rdl);color:var(--rd)}
+.spd{background:var(--sur2);color:var(--tx3)}
+.sdn{background:var(--gnl);color:var(--gn)}
+.sdot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.dok{background:var(--gn)}.dwn{background:#EF9F27}.drd{background:var(--rd)}.dpd{background:var(--tx3)}.ddn{background:var(--gn)}
+.stage{border:.5px solid var(--bor);border-radius:var(--r);margin-bottom:7px;overflow:hidden;transition:border-color .15s}
+.stage.swarn{border-color:#FAC775}.stage.sred{border-color:#F7C1C1}.stage.sdone{border-color:#C0DD97}
+.shd{display:flex;align-items:center;gap:8px;padding:8px 11px;cursor:pointer;background:var(--sur)}
+.shd:hover{background:var(--sur2)}
+.snum{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0;font-family:var(--mono)}
+.nd{background:var(--gnl);color:var(--gn)}.na{background:var(--bll);color:var(--bl)}.nw{background:var(--aml);color:var(--am)}.nr{background:var(--rdl);color:var(--rd)}.np{background:var(--sur2);color:var(--tx3)}.nres{background:var(--gnl);color:var(--gn)}
+.si{flex:1;min-width:0}
+.sn{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.so{font-size:10px;color:var(--tx3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbadges{display:flex;gap:4px;flex-wrap:wrap;flex-shrink:0}
+.badge{font-size:10px;padding:2px 6px;border-radius:999px;white-space:nowrap;font-family:var(--mono)}
+.bd{background:var(--bll);color:var(--bld)}.bc2{background:var(--aml);color:var(--am)}.bdn{background:var(--gnl);color:var(--gn)}.bpd{background:var(--sur2);color:var(--tx3)}.bdv{background:var(--aml);color:var(--am)}.bcr{background:var(--ywl);color:var(--yw)}.brd{background:var(--rdl);color:var(--rd)}.brs{background:var(--gnl);color:var(--gn)}
+.sdt{padding:10px 11px 12px 41px;border-top:.5px solid var(--bor);background:#FAFAF8;display:none}
+.sdt.op{display:block}
+.dgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:8px}
+.dcl{font-size:10px;color:var(--tx3);font-family:var(--mono);margin-bottom:2px}
+.dcv{font-size:11px;color:var(--tx)}
+.frow{display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap}
+.flbl{font-size:11px;color:var(--tx2);width:110px;flex-shrink:0}
+.finp{border:.5px solid var(--bor);border-radius:var(--r);padding:4px 7px;font-size:11px;font-family:var(--mono);background:var(--sur);color:var(--tx);width:140px}
+.finp:focus{outline:none;border-color:var(--bl)}
+.fcalc{font-size:10px;color:var(--tx3);font-family:var(--mono)}
+.cbox{background:var(--bll);border-radius:var(--r);padding:6px 9px;font-size:11px;color:var(--bld);margin:6px 0;line-height:1.5}
+.nlink{color:var(--bl);font-size:11px;cursor:pointer;text-decoration:none;font-family:var(--mono)}
+.nlink:hover{text-decoration:underline}
+.prow{display:flex;align-items:center;gap:7px;margin:6px 0;flex-wrap:wrap}
+.pbtn{font-size:11px;padding:4px 9px;border-radius:var(--r);border:.5px solid var(--bl);color:var(--bl);background:transparent;cursor:pointer;font-family:var(--sans)}
+.pbtn:hover{background:var(--bll)}
+.pst{font-size:10px;font-family:var(--mono);padding:3px 7px;border-radius:999px}
+.psok{background:var(--gnl);color:var(--gn)}.pserr{background:var(--rdl);color:var(--rd)}.pschk{background:var(--bll);color:var(--bld)}
+.lchk{font-size:10px;color:var(--tx3);font-family:var(--mono)}
+.ec{border:.5px solid var(--bor);border-radius:var(--r);padding:7px 9px;margin:6px 0;font-size:11px;background:var(--sur)}
+.ech{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.ecl{font-family:var(--mono);font-size:10px;color:var(--tx3)}
+.ecd{font-family:var(--mono);font-size:10px;color:var(--tx3)}
+.ecinp{width:100%;border:none;background:transparent;font-size:11px;font-family:var(--sans);color:var(--tx);resize:none;min-height:36px;outline:none}
+.dvblk{background:var(--aml);border:.5px solid #FAC775;border-radius:var(--r);padding:7px 9px;margin-top:5px;font-size:11px;color:var(--am);line-height:1.5}
+.crblk{background:var(--ywl);border:.5px solid #F0C040;border-radius:var(--r);padding:7px 9px;margin-top:5px;font-size:11px;color:var(--yw);line-height:1.5}
+.bdate{font-size:10px;font-family:var(--mono);opacity:.7;margin-left:6px}
+.arow{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}
+.ckw{display:flex;align-items:center;gap:5px}
+.ckw input{width:14px;height:14px;cursor:pointer;accent-color:var(--bl)}
+.ckw label{font-size:11px;cursor:pointer;color:var(--tx)}
+.abtn{font-size:11px;padding:4px 9px;border-radius:var(--r);border:.5px solid var(--bor);background:var(--sur);color:var(--tx);cursor:pointer;font-family:var(--sans)}
+.abtn:hover{background:var(--sur2)}
+.abtn.ai{border-color:var(--bl);color:var(--bl)}
+.abtn.ai:hover{background:var(--bll)}
+.ftree{background:var(--sur2);border-radius:var(--r);padding:10px 12px;font-family:var(--mono);font-size:11px;color:var(--tx3);line-height:1.8}
+.fcl{color:var(--bld);font-weight:500}.fobj{color:var(--gn)}.ftram{color:var(--tx)}.fdv{color:var(--am)}.fcr{color:var(--yw)}.fres{color:var(--gn);font-weight:500}
+.rbanner{background:var(--gnl);border:.5px solid #C0DD97;border-radius:var(--r2);padding:12px 14px;display:flex;align-items:flex-start;gap:10px}
+.ricon{font-size:18px;flex-shrink:0}
+.rtitle{font-size:13px;font-weight:500;color:var(--gn);margin-bottom:3px}
+.rdesc{font-size:11px;color:#27500A}
+.gtable{width:100%;border-collapse:collapse}
+.gtable th{font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--tx3);text-align:left;padding:6px 10px;border-bottom:.5px solid var(--bor);background:var(--sur2);font-weight:400}
+.gtable td{font-size:11px;padding:8px 10px;border-bottom:.5px solid var(--bor);vertical-align:middle}
+.gtable tr:hover td{background:var(--sur2)}
+.gtable td.lnk{color:var(--bl);cursor:pointer}
+.gtable td.lnk:hover{text-decoration:underline}
+.aip{background:var(--sur);border:.5px solid var(--bl);border-radius:var(--r2);overflow:hidden}
+.aipH{background:var(--bll);padding:8px 12px;display:flex;align-items:center;gap:7px;border-bottom:.5px solid #B5D4F4}
+.aipT{font-size:11px;font-weight:500;color:var(--bld);font-family:var(--mono)}
+.aimsgs{padding:10px 12px;min-height:80px;max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.aimsg{font-size:11px;line-height:1.6;padding:7px 9px;border-radius:var(--r);max-width:90%}
+.aimsg.u{background:var(--bll);color:var(--bld);align-self:flex-end}
+.aimsg.a{background:var(--sur2);color:var(--tx);align-self:flex-start}
+.aimsg.ld{color:var(--tx3);font-style:italic}
+.aiir{display:flex;gap:6px;padding:8px 12px;border-top:.5px solid var(--bor)}
+.aiinp{flex:1;border:.5px solid var(--bor);border-radius:var(--r);padding:6px 9px;font-size:11px;font-family:var(--sans);background:var(--sur);color:var(--tx)}
+.aiinp:focus{outline:none;border-color:var(--bl)}
+.aisnd{background:var(--bl);color:#fff;border:none;border-radius:var(--r);padding:6px 12px;font-size:11px;cursor:pointer;font-family:var(--sans)}
+.aisnd:hover{background:var(--bld)}
+.aisnd:disabled{opacity:.5;cursor:default}
+.mov{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:200}
+.mov.on{display:flex}
+.modal{background:var(--sur);border-radius:var(--r2);padding:20px;width:500px;max-width:95vw;max-height:90vh;overflow-y:auto}
+.modal h3{font-size:14px;font-weight:500;margin-bottom:14px;font-family:var(--mono)}
+.fg{margin-bottom:11px}
+.fg label{font-size:11px;color:var(--tx2);display:block;margin-bottom:3px;font-family:var(--mono)}
+.fg input,.fg select,.fg textarea{width:100%;border:.5px solid var(--bor);border-radius:var(--r);padding:7px 9px;font-size:12px;font-family:var(--sans);background:var(--sur);color:var(--tx)}
+.fg textarea{height:60px;resize:vertical}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--bl)}
+.fgr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mft{display:flex;gap:7px;justify-content:flex-end;margin-top:14px}
+.mcan{background:var(--sur);color:var(--tx2);border:.5px solid var(--bor);border-radius:var(--r);padding:6px 13px;font-size:12px;cursor:pointer}
+.msav{background:var(--bl);color:#fff;border:none;border-radius:var(--r);padding:6px 13px;font-size:12px;cursor:pointer;font-weight:500}
+.msav:hover{background:var(--bld)}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--tx3);gap:8px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bor);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="topnav">
+  <div class="brand">SGE <span>|</span> Riesgos y Tareas Consultivas <span>|</span> HSyGA · La Plata / PBA</div>
+  <div class="nav-actions">
+    <button class="nb" onclick="showGlobal()">Vista global</button>
+    <button class="nb p" onclick="openModal()">+ Nuevo expediente</button>
+  </div>
+</div>
+<div class="abar" id="abar"></div>
+<div class="layout">
+  <div class="sb">
+    <div class="sb-sec">
+      <div class="sb-lbl">Buscar</div>
+      <input class="sb-fi" type="text" placeholder="Cliente o trámite..." oninput="filterTree(this.value)"/>
+    </div>
+    <div class="ctree" id="ctree"></div>
+  </div>
+  <div class="main">
+    <div class="mbar">
+      <div class="bc" id="bc">Sistema de Gestión de Expedientes</div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--tx3)" id="tdate"></div>
+    </div>
+    <div class="content" id="mc"><div class="empty"><p>Seleccione un expediente o cree uno nuevo</p></div></div>
+  </div>
+</div>
+<div class="mov" id="mov">
+  <div class="modal">
+    <h3>// NUEVO EXPEDIENTE</h3>
+    <div class="fg"><label>Cliente / Razón social</label><input type="text" id="fCl" placeholder="Ej: Talleres García S.R.L."/></div>
+    <div class="fg"><label>Objetivo del trámite</label><input type="text" id="fObj" placeholder="Ej: Habilitación comercial taller mecánico"/></div>
+    <div class="fg"><label>Lugar / Dirección / Evento</label><input type="text" id="fLug" placeholder="Ej: Calle 44 Nº 1234, La Plata"/></div>
+    <div class="fgr">
+      <div class="fg"><label>Categoría</label>
+        <select id="fCat">
+          <option value="taller">Taller mecánico</option>
+          <option value="gastronomia">Gastronomía</option>
+          <option value="industria">Industria (Ley 11459)</option>
+          <option value="residuos">Residuos especiales (GRE)</option>
+          <option value="ruido">Ruido y vibraciones</option>
+          <option value="deposito">Depósito / logística</option>
+          <option value="salon">Salón de eventos</option>
+          <option value="otro">Otro</option>
+        </select>
+      </div>
+      <div class="fg"><label>Fecha de apertura</label><input type="date" id="fFecha"/></div>
+    </div>
+    <div class="fg"><label>Observaciones iniciales</label><textarea id="fObs" placeholder="Condiciones especiales, antecedentes..."></textarea></div>
+    <div class="mft">
+      <button class="mcan" onclick="closeModal()">Cancelar</button>
+      <button class="msav" onclick="saveExp()">Crear expediente</button>
+    </div>
+  </div>
+</div>
+<script>
+const TPL={
+taller:{n:"Taller mecánico automotor",s:[
+{n:"Verificación de zonificación",o:"Dir. Planeamiento MLP",d:[5,10],c:false,cn:"",ct:"Calle 12 e/ 51 y 53, La Plata · (0221) 427-1100",nm:"Ord. 10703 — Código de Zonificación LP",u:"https://concejodeliberante.laplata.gob.ar/digesto",t:"tramite"},
+{n:"Matrícula profesional HSyGA",o:"CPSH — Consejo Prof. Seguridad e Higiene",d:[15,30],c:true,cn:"Arancel de inscripción y cuota anual según categoría.",ct:"CPSH · Av. Callao 220, CABA · (011) 4374-5499 · cpsh.com.ar",nm:"Ley 19587 · Dec. 351/79 · Ley Prov. 11459",u:"https://cpsh.com.ar/",t:"tramite"},
+{n:"Programa de Higiene y Seguridad (PHS)",o:"Profesional habilitado CPSH",d:[10,15],c:true,cn:"Honorarios profesionales. Contrato de servicio externo obligatorio.",ct:"Responsable técnico matriculado. Consultar listado en cpsh.com.ar",nm:"Dec. 351/79 — Anx. I a VII",u:"https://www.infoleg.gob.ar/",t:"tramite"},
+{n:"Certificado de bomberos PBA",o:"Jefatura Dpto. Bomberos PBA",d:[15,25],c:true,cn:"Sellado según superficie del establecimiento.",ct:"Bomberos La Plata · Calle 1 Nº 1730 · (0221) 421-0101",nm:"Dec. PBA 4238/77 — Reglamento Bomberos",u:"https://www.mseg.gba.gov.ar/",t:"tramite"},
+{n:"Inscripción GRE — Residuos especiales",o:"OPDS — Org. Prov. Desarrollo Sostenible",d:[30,60],c:true,cn:"Sellado OPDS. Transportista habilitado (costo variable).",ct:"OPDS · Calle 12 e/ 53 y 54, La Plata · (0221) 429-2853",nm:"Ley 11720 PBA — Dec. Regl. 806/97",u:"https://www.mseg.gba.gov.ar/",t:"tramite"},
+{n:"Presentación expediente municipal",o:"Dir. Habilitaciones MLP",d:[5,10],c:true,cn:"Sellados y tasas municipales según categoría y superficie.",ct:"Habilitaciones MLP · Calle 12 Nº 1015 · (0221) 427-7000",nm:"Ord. Mpal. 9231/01 y modificatorias",u:"https://tramites.laplata.gob.ar/comercio/habilitacion.html",t:"tramite"},
+{n:"Inspección municipal in situ",o:"Inspector Dir. Habilitaciones MLP",d:[10,20],c:false,cn:"",ct:"Coordinar con Dir. Habilitaciones MLP · (0221) 427-7000",nm:"Ley 19587 · Ord. Mpal.",u:"",t:"tramite"},
+{n:"Emisión certificado de habilitación",o:"Municipalidad de La Plata",d:[5,15],c:false,cn:"",ct:"Dir. Habilitaciones MLP · (0221) 427-7000",nm:"Ord. Mpal. — habilitaciones definitivas",u:"https://tramites.laplata.gob.ar/comercio/habilitacion.html",t:"resultado"}
+]},
+gastronomia:{n:"Local gastronómico",s:[
+{n:"Verificación de zonificación C1/C2",o:"Dir. Planeamiento MLP",d:[5,10],c:false,cn:"",ct:"Calle 12 e/ 51 y 53, La Plata · (0221) 427-1100",nm:"Ord. 10703 — Código de Zonificación",u:"https://concejodeliberante.laplata.gob.ar/digesto",t:"tramite"},
+{n:"Libretas sanitarias del personal",o:"Bromatología Municipal MLP",d:[10,15],c:true,cn:"Arancel por libreta sanitaria por empleado.",ct:"Bromatología MLP · Diagonal 78 Nº 1000 · (0221) 427-7000",nm:"CAA — Art. 21 y ss.",u:"https://www.infoleg.gob.ar/",t:"tramite"},
+{n:"Certificado de bomberos PBA",o:"Jefatura Dpto. Bomberos PBA",d:[15,25],c:true,cn:"Sellado según superficie.",ct:"Bomberos La Plata · Calle 1 Nº 1730 · (0221) 421-0101",nm:"Dec. PBA 4238/77",u:"https://www.mseg.gba.gov.ar/",t:"tramite"},
+{n:"Habilitación bromatológica — inspección",o:"Bromatología Municipal MLP",d:[10,20],c:false,cn:"",ct:"Bromatología MLP · Diagonal 78 Nº 1000 · (0221) 427-7000",nm:"Ord. Bromatológica MLP vigente",u:"https://tramites.laplata.gob.ar/comercio/habilitacion.html",t:"tramite"},
+{n:"Presentación expediente municipal",o:"Dir. Habilitaciones MLP",d:[5,10],c:true,cn:"Sellados municipales según categoría y superficie.",ct:"Habilitaciones MLP · Calle 12 Nº 1015 · (0221) 427-7000",nm:"Ord. Mpal. Habilitaciones",u:"https://tramites.laplata.gob.ar/comercio/habilitacion.html",t:"tramite"},
+{n:"Emisión certificado de habilitación",o:"Municipalidad de La Plata",d:[5,10],c:false,cn:"",ct:"Dir. Habilitaciones MLP",nm:"Ord. Mpal.",u:"",t:"resultado"}
+]},
+residuos:{n:"Inscripción GRE — Ley 11720 PBA",s:[
+{n:"Clasificación y codificación del residuo",o:"Profesional habilitado / OPDS PBA",d:[5,10],c:false,cn:"",ct:"OPDS · Calle 12 e/ 53 y 54, La Plata · (0221) 429-2853",nm:"Ley 11720 — Anx. I",u:"https://www.infoleg.gob.ar/",t:"tramite"},
+{n:"Contratación de transportista habilitado OPDS",o:"Transportista inscripto Registro OPDS",d:[5,15],c:true,cn:"Costo por retiro según tipo y volumen. Variable.",ct:"Consultar Registro de Transportistas en OPDS.",nm:"Ley 11720 — Art. 23",u:"https://www.mseg.gba.gov.ar/",t:"tramite"},
+{n:"Inscripción GRE ante OPDS",o:"OPDS — Org. Prov. Desarrollo Sostenible",d:[30,60],c:true,cn:"Sellado administrativo según categoría de generador.",ct:"OPDS · Calle 12 e/ 53 y 54, La Plata · (0221) 429-2853",nm:"Ley 11720 — Dec. Regl. 806/97",u:"https://www.mseg.gba.gov.ar/",t:"tramite"},
+{n:"Implementación de manifiestos de transporte",o:"Generador + Transportista + Operador",d:[0,0],c:false,cn:"",ct:"Coordinar con transportista y operador habilitados.",nm:"Ley 11720 — Art. 28",u:"",t:"tramite"},
+{n:"Número de generador GRE emitido",o:"OPDS PBA",d:[0,0],c:false,cn:"",ct:"OPDS · (0221) 429-2853",nm:"Ley 11720",u:"https://www.mseg.gba.gov.ar/",t:"resultado"}
+]},
+industria:{n:"Habilitación industrial Cat. I/II — Ley 11459",s:[
+{n:"Clasificación del establecimiento (Cat. I/II/III)",o:"Profesional habilitado + OPDS",d:[10,15],c:false,cn:"",ct:"OPDS · Calle 12 e/ 53 y 54, La Plata · (0221) 429-2853",nm:"Ley 11459 PBA — Anx. I",u:"https://www.infoleg.gob.ar/",t:"tramite"},
+{n:"Confección de memoria técnica y planos",o:"Profesional habilitado (ing. o similar)",d:[20,40],c:true,cn:"Honorarios profesionales. Planos con sello y firma.",ct:"Colegio de Ingenieros PBA · Calle 6 Nº 900, La Plata · (0221) 489-3801",nm:"Ley 11459 — Dec. Regl.",u:"",t:"tramite"},
+{n:"Estudio de impacto ambiental (Cat. II/III)",o:"Profesional habilitado + OPDS",d:[30,90],c:true,cn:"Honorarios profesionales. Sellados OPDS según complejidad del EIA.",ct:"OPDS · (0221) 429-2853",nm:"Ley 11723 PBA — Impacto Ambiental",u:"https://www.mseg.gba.gov.ar/",t:"tramite"},
+{n:"Presentación ante OPDS — radicación industrial",o:"OPDS — Org. Prov. Desarrollo Sostenible",d:[60,120],c:true,cn:"Sellados administrativos. Tasa de habilitación según categoría.",ct:"OPDS · Calle 12 e/ 53 y 54, La Plata · (0221) 429-2853",nm:"Ley 11459 · Ley 11723 PBA",u:"https://www.mseg.gba.gov.ar/",t:"tramite"},
+{n:"Habilitación municipal (posterior a CAA OPDS)",o:"Dir. Habilitaciones MLP",d:[15,30],c:true,cn:"Sellados y tasas municipales.",ct:"Habilitaciones MLP · Calle 12 Nº 1015 · (0221) 427-7000",nm:"Ord. Mpal. + Ley 11459",u:"https://tramites.laplata.gob.ar/comercio/habilitacion.html",t:"tramite"},
+{n:"Certificado de aptitud ambiental (CAA) emitido",o:"OPDS PBA + Municipalidad LP",d:[0,0],c:false,cn:"",ct:"OPDS · (0221) 429-2853",nm:"Ley 11459 · Ley 11723 PBA",u:"",t:"resultado"}
+]},
+ruido:{n:"Control de ruido y vibraciones",s:[
+{n:"Identificación y relevamiento de fuentes",o:"Profesional habilitado HSyGA",d:[3,5],c:false,cn:"",ct:"CPSH · cpsh.com.ar — listado de profesionales.",nm:"Dec. PBA 879/79 · Dec. 351/79 Anx. V",u:"https://www.mseg.gba.gov.ar/",t:"tramite"},
+{n:"Medición sonométrica (Leq)",o:"Profesional matriculado con equipo calibrado",d:[5,10],c:true,cn:"Honorarios profesionales + certificado de calibración.",ct:"CPSH · cpsh.com.ar — especialistas higiene ocupacional.",nm:"Dec. 879/79 · IRAM 4062",u:"",t:"tramite"},
+{n:"Plan de atenuación acústica (si supera límite)",o:"Profesional habilitado",d:[10,20],c:true,cn:"Honorarios de proyecto + ejecución tratamiento acústico (variable).",ct:"Especialistas en acústica arquitectónica.",nm:"Dec. 879/79 — Art. límites",u:"",t:"tramite"},
+{n:"Presentación informe ante organismo",o:"Municipio LP / OPDS según caso",d:[10,20],c:true,cn:"Sellados administrativos municipales u OPDS.",ct:"Habilitaciones MLP · (0221) 427-7000 | OPDS · (0221) 429-2853",nm:"Ord. Mpal. / Dec. 879/79",u:"https://tramites.laplata.gob.ar/comercio/habilitacion.html",t:"tramite"},
+{n:"Conformidad emitida",o:"Organismo competente",d:[5,15],c:false,cn:"",ct:"",nm:"",u:"",t:"resultado"}
+]},
+deposito:{n:"Depósito / logística",s:[
+{n:"Verificación de zonificación industrial/logística",o:"Dir. Planeamiento MLP",d:[5,10],c:false,cn:"",ct:"Calle 12 e/ 51 y 53, La Plata · (0221) 427-1100",nm:"Ord. 10703 — Código de Zonificación",u:"https://concejodeliberante.laplata.gob.ar/digesto",t:"tramite"},
+{n:"Programa de Higiene y Seguridad",o:"Profesional habilitado CPSH",d:[10,15],c:true,cn:"Honorarios profesionales.",ct:"CPSH · cpsh.com.ar",nm:"Dec. 351/79",u:"https://cpsh.com.ar/",t:"tramite"},
+{n:"Certificado de bomberos PBA",o:"Jefatura Dpto. Bomberos PBA",d:[15,25],c:true,cn:"Sellado según superficie y categoría de riesgo.",ct:"Bomberos La Plata · Calle 1 Nº 1730 · (0221) 421-0101",nm:"Dec. PBA 4238/77",u:"https://www.mseg.gba.gov.ar/",t:"tramite"},
+{n:"Evaluación mercaderías peligrosas (si aplica)",o:"OPDS / ANMAT según producto",d:[20,40],c:true,cn:"Variable según tipo de producto y organismo.",ct:"OPDS · (0221) 429-2853",nm:"Dec. 779/95 MTSS — Mercaderías peligrosas",u:"https://www.infoleg.gob.ar/",t:"tramite"},
+{n:"Presentación expediente municipal",o:"Dir. Habilitaciones MLP",d:[5,10],c:true,cn:"Sellados y tasas municipales.",ct:"Habilitaciones MLP · (0221) 427-7000",nm:"Ord. Mpal. Habilitaciones",u:"https://tramites.laplata.gob.ar/comercio/habilitacion.html",t:"tramite"},
+{n:"Certificado de habilitación emitido",o:"Municipalidad de La Plata",d:[5,15],c:false,cn:"",ct:"Dir. Habilitaciones MLP.",nm:"",u:"",t:"resultado"}
+]},
+salon:{n:"Salón de eventos",s:[
+{n:"Verificación de zonificación y uso de suelo",o:"Dir. Planeamiento MLP",d:[5,10],c:false,cn:"",ct:"Calle 12 e/ 51 y 53 · (0221) 427-1100",nm:"Ord. 10703 — Código de Zonificación",u:"https://concejodeliberante.laplata.gob.ar/digesto",t:"tramite"},
+{n:"Certificado de bomberos (aforo y emergencias)",o:"Jefatura Dpto. Bomberos PBA",d:[15,25],c:true,cn:"Sellado según superficie y aforo declarado.",ct:"Bomberos La Plata · Calle 1 Nº 1730 · (0221) 421-0101",nm:"Dec. PBA 4238/77",u:"https://www.mseg.gba.gov.ar/",t:"tramite"},
+{n:"Medición sonométrica (música / amplificación)",o:"Profesional matriculado",d:[5,10],c:true,cn:"Honorarios profesionales + equipo calibrado.",ct:"CPSH · cpsh.com.ar",nm:"Dec. PBA 879/79",u:"https://www.mseg.gba.gov.ar/",t:"tramite"},
+{n:"Habilitación municipal (espectáculos / gastronomía)",o:"Dir. Habilitaciones MLP",d:[20,40],c:true,cn:"Sellados y tasas. Puede requerir habilitación por evento.",ct:"Habilitaciones MLP · (0221) 427-7000",nm:"Ord. Mpal. + Bromatología",u:"https://tramites.laplata.gob.ar/comercio/habilitacion.html",t:"tramite"},
+{n:"Certificado de habilitación emitido",o:"Municipalidad de La Plata",d:[5,10],c:false,cn:"",ct:"",nm:"",u:"",t:"resultado"}
+]},
+otro:{n:"Trámite general",s:[
+{n:"Relevamiento y diagnóstico inicial",o:"Profesional HSyGA",d:[5,10],c:false,cn:"",ct:"CPSH · cpsh.com.ar",nm:"Ley 19587 · Dec. 351/79",u:"https://www.infoleg.gob.ar/",t:"tramite"},
+{n:"Documentación técnica requerida",o:"Profesional habilitado",d:[10,20],c:true,cn:"Honorarios según alcance.",ct:"",nm:"",u:"",t:"tramite"},
+{n:"Presentación ante organismo competente",o:"A determinar según actividad",d:[15,30],c:true,cn:"Sellados según organismo.",ct:"",nm:"",u:"https://tramites.laplata.gob.ar/comercio/habilitacion.html",t:"tramite"},
+{n:"Resultado / certificado obtenido",o:"Organismo competente",d:[0,0],c:false,cn:"",ct:"",nm:"",u:"",t:"resultado"}
+]}
+};
+
+let DB=JSON.parse(localStorage.getItem('sge3')||'[]');
+let openCl={},openSt={},selId=null,filterQ='',aiH={};
+function sDB(){localStorage.setItem('sge3',JSON.stringify(DB));}
+function gid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+
+function addDH(ds,dias){
+  if(!ds||!dias) return '';
+  let d=new Date(ds+'T00:00:00'),added=0;
+  while(added<dias){d.setDate(d.getDate()+1);const w=d.getDay();if(w!==0&&w!==6)added++;}
+  return d.toISOString().slice(0,10);
+}
+function dr(fl){if(!fl)return null;const h=new Date();h.setHours(0,0,0,0);const l=new Date(fl+'T00:00:00');return Math.round((l-h)/86400000);}
+function sem(s){
+  if(s.check)return{c:'sdn',dc:'ddn',t:'Completado'};
+  if(!s.fi)return{c:'spd',dc:'dpd',t:'Sin fecha'};
+  if(!s.fl)return{c:'spd',dc:'dpd',t:'Sin fecha límite'};
+  const r=dr(s.fl);
+  if(r<0)return{c:'srd',dc:'drd',t:`Vencido ${Math.abs(r)}d`};
+  if(r<=5)return{c:'swn',dc:'dwn',t:`Vence en ${r}d`};
+  return{c:'sok',dc:'dok',t:`${r}d restantes`};
+}
+
+function checkAlerts(){
+  const bar=document.getElementById('abar');
+  const al=[];
+  DB.forEach(e=>e.stages.forEach(s=>{
+    if(s.check||!s.fl)return;
+    const r=dr(s.fl);
+    if(r<0)al.push(`[${e.cliente}] "${s.n}" vencida hace ${Math.abs(r)}d.`);
+    else if(r<=3)al.push(`[${e.cliente}] "${s.n}" vence en ${r}d.`);
+  }));
+  if(al.length){bar.textContent='⚠ '+al.join(' · ');bar.classList.add('on');}
+  else bar.classList.remove('on');
+}
+
+function openModal(){
+  document.getElementById('fFecha').value=new Date().toISOString().slice(0,10);
+  ['fCl','fObj','fLug','fObs'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fCat').value='taller';
+  document.getElementById('mov').classList.add('on');
+}
+function closeModal(){document.getElementById('mov').classList.remove('on');}
+
+function saveExp(){
+  const cat=document.getElementById('fCat').value;
+  const tpl=TPL[cat];
+  const fa=document.getElementById('fFecha').value;
+  const stages=tpl.s.map(s=>({id:gid(),n:s.n,o:s.o,d:s.d,c:s.c,cn:s.cn,ct:s.ct,nm:s.nm,u:s.u,t:s.t,check:false,desvios:[],correcciones:[],fi:'',fl:'',ps:'',plc:'',ec:'',ef:''}));
+  const exp={id:gid(),cliente:document.getElementById('fCl').value||'Sin nombre',objetivo:document.getElementById('fObj').value||tpl.n,lugar:document.getElementById('fLug').value||'',cat,catN:tpl.n,estado:'pendiente',obs:document.getElementById('fObs').value,fa,stages};
+  DB.push(exp);sDB();closeModal();renderTree();selectExp(exp.id);
+}
+
+function filterTree(q){filterQ=q.toLowerCase();renderTree();}
+
+function renderTree(){
+  const tree=document.getElementById('ctree');
+  const cl={};
+  DB.forEach(e=>{
+    if(filterQ&&!e.cliente.toLowerCase().includes(filterQ)&&!e.objetivo.toLowerCase().includes(filterQ))return;
+    if(!cl[e.cliente])cl[e.cliente]=[];
+    cl[e.cliente].push(e);
+  });
+  if(!Object.keys(cl).length){tree.innerHTML='<div style="padding:14px 12px;font-size:11px;color:var(--tx3);text-align:center">Sin expedientes</div>';return;}
+  tree.innerHTML=Object.entries(cl).map(([c,exps])=>{
+    const isO=openCl[c];
+    const ha=exps.some(e=>e.stages.some(s=>{if(s.check||!s.fl)return false;return dr(s.fl)<=5;}));
+    return`<div class="tnode">
+      <div class="tcl ${isO?'op':''}" onclick="tgCl('${c.replace(/'/g,"\\'").replace(/\\/g,"\\\\")}')">
+        <span class="tarr ${isO?'r':''}">▶</span>
+        <span style="flex:1">${c}</span>
+        ${ha?'<span style="color:var(--am);font-size:10px">⚠</span>':''}
+      </div>
+      ${isO?exps.map(e=>{
+        const done=e.stages.filter(s=>s.check).length;
+        const pct=Math.round((done/e.stages.length)*100);
+        const dc=e.stages.some(s=>!s.check&&s.fl&&dr(s.fl)<0)?'drd':e.stages.some(s=>!s.check&&s.fl&&dr(s.fl)<=5)?'dwn':done>0?'dok':'dpd';
+        return`<div class="texp ${selId===e.id?'sel':''}" onclick="selectExp('${e.id}')">
+          <span class="tdot ${dc}"></span>
+          <span style="flex:1;overflow:hidden;text-overflow:ellipsis">${e.objetivo.length>27?e.objetivo.slice(0,27)+'…':e.objetivo}</span>
+          <span style="font-family:var(--mono);font-size:9px;color:var(--tx3)">${pct}%</span>
+        </div>`;
+      }).join(''):''}
+    </div>`;
+  }).join('');
+}
+
+function tgCl(c){openCl[c]=!openCl[c];renderTree();}
+
+function selectExp(id){
+  selId=id;
+  const e=DB.find(x=>x.id===id);
+  if(!e)return;
+  openCl[e.cliente]=true;
+  renderTree();
+  document.getElementById('bc').innerHTML=`<b>${e.cliente}</b> &rsaquo; ${e.objetivo} &rsaquo; ${e.lugar||'—'}`;
+  renderDetail(e);
+}
+
+function renderDetail(e){
+  const done=e.stages.filter(s=>s.check).length;
+  const pct=Math.round((done/e.stages.length)*100);
+
+  const stH=e.stages.map((s,i)=>{
+    const sm=sem(s);
+    const isO2=openSt[s.id];
+    const isR=s.t==='resultado';
+    const hasD=s.desvios&&s.desvios.length;
+    const hasC=s.correcciones&&s.correcciones.length;
+    const nc=s.check?'nd':isR?'nres':sm.dc==='dok'?'nd':sm.dc==='dwn'?'nw':sm.dc==='drd'?'nr':'np';
+    const sb=s.check?'sdone':sm.t.includes('Vencido')?'sred':sm.t.includes('Vence')?'swarn':'';
+    const dl=s.d[0]===0&&s.d[1]===0?'Permanente / según flujo':`${s.d[0]}–${s.d[1]} días hábiles`;
+    const lc=s.fi&&s.d[1]>0?addDH(s.fi,s.d[1]):'';
+    const dH=(s.desvios||[]).map((d,di)=>`<div class="dvblk">Desvío ${di+1}: ${d.desc}<span class="bdate">${d.fecha}</span></div>`).join('');
+    const cH=(s.correcciones||[]).map((c,ci)=>`<div class="crblk">Corrección ${ci+1}: ${c.desc}<span class="bdate">${c.fecha}</span></div>`).join('');
+    return`<div class="stage ${sb}">
+      <div class="shd" onclick="tgSt('${s.id}')">
+        <div class="snum ${nc}">${s.check?'✓':isR?'★':hasD?'!':i+1}</div>
+        <div class="si"><div class="sn">${s.n}</div><div class="so">${s.o}</div></div>
+        <div class="sbadges">
+          ${s.d[0]>0||s.d[1]>0?`<span class="badge bd">${dl}</span>`:''}
+          ${s.c?'<span class="badge bc2">Con costo</span>':''}
+          ${hasD?'<span class="badge bdv">Desvío</span>':''}
+          ${hasC?'<span class="badge bcr">Corrección</span>':''}
+          <span class="sem ${sm.c}"><span class="sdot ${sm.dc}"></span>${sm.t}</span>
+          ${isR?'<span class="badge brs">Resultado</span>':''}
+        </div>
+      </div>
+      <div class="sdt ${isO2?'op':''}">
+        <div class="dgrid">
+          <div><div class="dcl">Organismo</div><div class="dcv">${s.o}</div></div>
+          <div><div class="dcl">Plazo estimado</div><div class="dcv">${dl}</div></div>
+          <div><div class="dcl">Costo arancelario</div><div class="dcv">${s.c?'Sí — '+s.cn:'Sin costo'}</div></div>
+        </div>
+        ${s.ct?`<div class="cbox">${s.ct}</div>`:''}
+        ${s.nm?`<a class="nlink" href="${s.u||'#'}" target="_blank">${s.nm} ↗</a>`:''}
+        <div style="margin-top:10px;border-top:.5px solid var(--bor);padding-top:10px">
+          <div class="dcl" style="margin-bottom:6px">Fechas y seguimiento</div>
+          <div class="frow">
+            <span class="flbl">Fecha de inicio:</span>
+            <input class="finp" type="date" value="${s.fi||''}" onchange="setF('${e.id}','${s.id}','fi',this.value)"/>
+          </div>
+          <div class="frow">
+            <span class="flbl">Fecha límite:</span>
+            <input class="finp" type="date" value="${s.fl||lc||''}" onchange="setF('${e.id}','${s.id}','fl',this.value)"/>
+            ${lc&&!s.fl?`<span class="fcalc">Auto: ${lc}</span>`:''}
+          </div>
+        </div>
+        ${s.u?`<div style="margin-top:8px">
+          <div class="dcl" style="margin-bottom:5px">Portal del organismo</div>
+          <div class="prow">
+            <button class="pbtn" onclick="window.open('${s.u}','_blank')">Abrir portal ↗</button>
+          </div>
+        </div>`:''}
+        <div style="margin-top:8px">
+          <div class="dcl" style="margin-bottom:4px">Estado consultado en portal</div>
+          <div class="ec">
+            <div class="ech"><span class="ecl">Último registro</span><span class="ecd">${s.ef||'Sin registros'}</span></div>
+            <textarea class="ecinp" placeholder="Describa lo observado en el portal u oficina..." onblur="saveEC('${e.id}','${s.id}',this.value)">${s.ec||''}</textarea>
+          </div>
+        </div>
+        ${dH}${cH}
+        <div class="arow">
+          <div class="ckw"><input type="checkbox" id="ck_${s.id}" ${s.check?'checked':''} onchange="tgCheck('${e.id}','${s.id}')"/><label for="ck_${s.id}">Etapa completada</label></div>
+          <button class="abtn" onclick="addDv('${e.id}','${s.id}')">+ Desvío</button>
+          <button class="abtn" onclick="addCr('${e.id}','${s.id}')">+ Corrección</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const ress=e.stages.filter(s=>s.t==='resultado'&&s.check);
+
+  document.getElementById('mc').innerHTML=`
+    <div class="card">
+      <div class="ch"><span class="ct">Identificación del expediente</span>
+        <span class="sem ${e.stages.some(s=>!s.check&&s.fl&&dr(s.fl)<0)?'srd':e.stages.some(s=>s.check)?'sok':'spd'}" style="font-size:10px;padding:2px 8px">
+          ${e.stages.every(s=>s.check)?'Completado':e.stages.some(s=>!s.check&&s.fl&&dr(s.fl)<0)?'Con vencimientos':e.stages.some(s=>s.check)?'En curso':'Pendiente'}
+        </span>
+      </div>
+      <div class="cb">
+        <div class="mgrid">
+          <div class="mi"><div class="ml">Cliente</div><div class="mv">${e.cliente}</div></div>
+          <div class="mi"><div class="ml">Objetivo</div><div class="mv">${e.objetivo}</div></div>
+          <div class="mi"><div class="ml">Lugar / Evento</div><div class="mv">${e.lugar||'—'}</div></div>
+          <div class="mi"><div class="ml">Categoría</div><div class="mv">${e.catN}</div></div>
+          <div class="mi"><div class="ml">Apertura</div><div class="mv">${e.fa||'—'}</div></div>
+          <div class="mi"><div class="ml">Avance</div><div class="mv">${pct}% (${done}/${e.stages.length})<div class="pw"><div class="pf" style="width:${pct}%"></div></div></div></div>
+        </div>
+        ${e.obs?`<div style="margin-top:10px;font-size:11px;color:var(--tx2)"><span style="font-family:var(--mono);font-size:10px;color:var(--tx3)">OBS · </span>${e.obs}</div>`:''}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><span class="ct">Proceso — etapas</span><span style="font-size:10px;color:var(--tx3);font-family:var(--mono)">${done} / ${e.stages.length} completadas</span></div>
+      <div class="cb">${stH}</div>
+    </div>
+
+    ${ress.map(s=>`<div class="rbanner"><div class="ricon">★</div><div><div class="rtitle">${s.n}</div><div class="rdesc">Organismo: ${s.o} — Trámite finalizado exitosamente. Conservar certificado en expediente.</div></div></div>`).join('')}
+
+    <div style="height:30px"></div>`;
+}
+
+function tgSt(sid){openSt[sid]=!openSt[sid];const e=DB.find(x=>x.id===selId);if(e)renderDetail(e);}
+
+function setF(eid,sid,field,val){
+  const exp=DB.find(x=>x.id===eid),st=exp.stages.find(s=>s.id===sid);
+  st[field]=val;
+  if(field==='fi'&&st.d[1]>0&&!st.fl)st.fl=addDH(val,st.d[1]);
+  sDB();checkAlerts();renderTree();
+}
+
+function saveEC(eid,sid,val){
+  const exp=DB.find(x=>x.id===eid),st=exp.stages.find(s=>s.id===sid);
+  st.ec=val;st.ef=new Date().toLocaleString('es-AR');sDB();
+}
+
+function tgCheck(eid,sid){
+  const exp=DB.find(x=>x.id===eid),st=exp.stages.find(s=>s.id===sid);
+  st.check=!st.check;
+  if(st.check&&!st.fl)st.fl=new Date().toISOString().slice(0,10);
+  exp.estado=exp.stages.every(s=>s.check)?'completado':exp.stages.some(s=>!s.check&&s.fl&&dr(s.fl)<0)?'vencido':'en-curso';
+  sDB();checkAlerts();renderTree();openSt[sid]=true;renderDetail(exp);
+}
+
+function addDv(eid,sid){
+  const desc=prompt('Describa el desvío detectado:');if(!desc)return;
+  const exp=DB.find(x=>x.id===eid),st=exp.stages.find(s=>s.id===sid);
+  st.desvios.push({desc,fecha:new Date().toLocaleString('es-AR')});
+  sDB();openSt[sid]=true;renderDetail(exp);renderTree();
+}
+
+function addCr(eid,sid){
+  const desc=prompt('Describa la corrección aplicada:');if(!desc)return;
+  const exp=DB.find(x=>x.id===eid),st=exp.stages.find(s=>s.id===sid);
+  st.correcciones.push({desc,fecha:new Date().toLocaleString('es-AR')});
+  sDB();openSt[sid]=true;renderDetail(exp);
+}
+
+function showGlobal(){
+  selId=null;
+  document.getElementById('bc').textContent='Vista global de expedientes';
+  if(!DB.length){document.getElementById('mc').innerHTML='<div class="empty"><p>Sin expedientes. Cree el primero con el botón +</p></div>';return;}
+  const rows=DB.map(e=>{
+    const done=e.stages.filter(s=>s.check).length;
+    const pct=Math.round((done/e.stages.length)*100);
+    const vc=e.stages.filter(s=>!s.check&&s.fl&&dr(s.fl)<0).length;
+    const px=e.stages.filter(s=>!s.check&&s.fl&&dr(s.fl)>=0&&dr(s.fl)<=5).length;
+    return`<tr>
+      <td class="lnk" onclick="selectExp('${e.id}')">${e.cliente}</td>
+      <td class="lnk" onclick="selectExp('${e.id}')">${e.objetivo}</td>
+      <td>${e.lugar||'—'}</td>
+      <td style="font-family:var(--mono)">${e.fa||'—'}</td>
+      <td>${vc>0?`<span class="sem srd" style="font-size:10px;padding:2px 7px">${vc} vencida(s)</span>`:px>0?`<span class="sem swn" style="font-size:10px;padding:2px 7px">${px} próxima(s)</span>`:'<span class="sem sok" style="font-size:10px;padding:2px 7px">OK</span>'}</td>
+      <td><div style="display:flex;align-items:center;gap:7px"><div class="pw" style="width:80px"><div class="pf" style="width:${pct}%"></div></div><span style="font-family:var(--mono);font-size:10px;color:var(--tx3)">${pct}%</span></div></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('mc').innerHTML=`
+    <div class="card">
+      <div class="ch"><span class="ct">Cartera de expedientes</span><span style="font-family:var(--mono);font-size:10px;color:var(--tx3)">${DB.length} registros</span></div>
+      <div class="cb" style="padding:0;overflow-x:auto">
+        <table class="gtable"><thead><tr><th>Cliente</th><th>Objetivo</th><th>Lugar</th><th>Apertura</th><th>Alertas</th><th>Avance</th></tr></thead><tbody>${rows}</tbody></table>
+      </div>
+    </div>`;
+}
+
+document.getElementById('tdate').textContent=new Date().toLocaleDateString('es-AR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+renderTree();showGlobal();checkAlerts();setInterval(checkAlerts,60000);
+</script>
+</body>
+</html>
